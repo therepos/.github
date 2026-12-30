@@ -68,7 +68,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
 - Markers: Markdown uses `<!-- BEGIN <name>: <note> -->` and `<!-- END <name> -->`, one lowercase word as the
   name. Scripts keep `# >>> <name>` and `# <<< <name>`. A tool that copies shared text is named `sync-<what>`.
 - The readme rules in the block, `lint-readme.py` and the `readme` skill in therepos/skills say the same thing:
-  change the three together.
+  change the three together. therepos/proxmox keeps a copy of the checker as `scripts/lint-readme.py`, with its
+  tests, so its lint and tests run offline: copy a change there too.
 - The sync commits to each repo's `main` with the workflow's own token and `[skip ci]`, so it starts no other
   workflow there. Keep both: in cues and stacks a build on `main` publishes a release.
 - Test a change to `sync-agents.py` on a copy of a repo's AGENTS.md before pushing: with the block, without
