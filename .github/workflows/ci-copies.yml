@@ -1,0 +1,31 @@
+# therepos/proxmox keeps a copy of the readme checker (scripts/lint-readme.py) so its lint and tests run offline.
+# Warns when the two differ, so the copy is not forgotten after a change. It only warns, it never fails the run.
+name: Compare checker copies
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/lint-readme.py', '.github/workflows/ci-copies.yml']
+  schedule:
+    - cron: '40 13 * * 1'  # Mondays 13:40 UTC = 21:40 SGT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compare
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/therepos/proxmox/main/scripts/lint-readme.py -o "$RUNNER_TEMP/copy.py" \
+            || { echo "::warning::The copy in therepos/proxmox could not be fetched."; exit 0; }
+          # The header's Usage lines name each repo's own path: compare the code below the header.
+          if diff <(sed '1,/^import /d' .github/scripts/lint-readme.py) <(sed '1,/^import /d' "$RUNNER_TEMP/copy.py"); then
+            echo "The two copies are the same."
+          else
+            echo "::warning::scripts/lint-readme.py in therepos/proxmox differs from the checker here. Copy the change across."
+          fi

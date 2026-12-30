@@ -6,7 +6,8 @@ the owner's glossary. Other repos fetch from `main` here, so `main` must always 
 <!-- BEGIN shared: only edit in therepos/.github -->
 ## Shared rules
 
-These apply in every therepos repo. This repo's own rules, outside this block, win where they differ.
+Only edit in therepos/.github.
+These apply in every therepos repo. This repo's own rules, outside this section, win where they differ.
 
 ### Owner
 
@@ -55,6 +56,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   A repo without the block gets it under its intro; one without AGENTS.md or CLAUDE.md gets them.
 - `.github/workflows/ci-readme.yml` and `.github/scripts/lint-readme.py`: the readme check every repo calls. The
   workflow fetches the checker from `main` on each run, so a stricter check reaches every repo at once.
+- `.github/workflows/ci-copies.yml`: warns, never fails, when `scripts/lint-readme.py` in therepos/proxmox differs
+  from the checker here. Runs when the checker changes, weekly and on demand.
 - `GLOSSARY.md`: the owner's learning aid, one line per term, grouped under `##` headings.
 - `README.md`: the owner's recall notes, with the standard trees every repo follows.
 
@@ -65,6 +68,8 @@ These apply in every therepos repo. This repo's own rules, outside this block, w
   instruction, a reason only where the rule is not obvious, code marks for literal names.
 - A rule goes in the block only when it holds for every repo. One shared by two repos (menus and status
   messages in proxmox and windows, Android builds in cues and stacks) stays in those repos.
+- Claude Code hides HTML comments when it loads AGENTS.md, so the block's first line repeats the marker's note
+  in plain text. Keep the two the same.
 - Markers: Markdown uses `<!-- BEGIN <name>: <note> -->` and `<!-- END <name> -->`, one lowercase word as the
   name. Scripts keep `# >>> <name>` and `# <<< <name>`. A tool that copies shared text is named `sync-<what>`.
 - The readme rules in the block, `lint-readme.py` and the `readme` skill in therepos/skills say the same thing:
