@@ -1,0 +1,42 @@
+# Readme check for any therepos repository. In that repository, as .github/workflows/ci-readme.yml:
+#   jobs:
+#     readme:
+#       uses: therepos/.github/.github/workflows/ci-readme.yml@main
+name: Readme
+on:
+  workflow_call:
+    inputs:
+      files:
+        description: 'Readmes to check, separated by spaces'
+        type: string
+        default: README.md
+  workflow_dispatch:
+    inputs:
+      files:
+        description: 'Readmes to check, separated by spaces'
+        type: string
+        default: README.md
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check
+        env:
+          FILES: ${{ inputs.files || 'README.md' }}
+        run: |
+          LINT=.github/scripts/lint-readme.py
+          if [ "$GITHUB_REPOSITORY" != "therepos/.github" ]; then
+            LINT="$RUNNER_TEMP/lint-readme.py"
+            curl -fsSL https://raw.githubusercontent.com/therepos/.github/main/.github/scripts/lint-readme.py -o "$LINT"
+          fi
+          # shellcheck disable=SC2086
+          python3 "$LINT" $FILES

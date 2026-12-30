@@ -1,0 +1,42 @@
+# Shared rules for any therepos repository. In that repository, as .github/workflows/ci-sync-agents.yml:
+#   on:
+#     schedule:
+#       - cron: '20 13 * * *'
+#     workflow_dispatch:
+#   permissions:
+#     contents: write
+#   jobs:
+#     sync:
+#       uses: therepos/.github/.github/workflows/ci-sync-agents.yml@main
+name: Sync agents
+on:
+  workflow_call:
+    inputs:
+      source:
+        description: 'Branch of therepos/.github to take the shared rules from'
+        type: string
+        default: main
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sync and commit AGENTS.md
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          RAW="https://raw.githubusercontent.com/therepos/.github/$SOURCE"
+          curl -fsSL "$RAW/.github/scripts/sync-agents.py" -o "$RUNNER_TEMP/sync-agents.py"
+          curl -fsSL "$RAW/AGENTS.md" -o "$RUNNER_TEMP/AGENTS.md"
+          python3 "$RUNNER_TEMP/sync-agents.py" "$RUNNER_TEMP/AGENTS.md" .
+          git add AGENTS.md CLAUDE.md
+          git diff --cached --quiet && { echo "No changes"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync shared rules from therepos/.github [skip ci]"
+          git pull --rebase
+          git push

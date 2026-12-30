@@ -54,6 +54,7 @@
 
 ## Sharing across repos
 
+- **hub** - the one repo the others take shared files from; ours is `therepos/.github`.
 - **master copy** - the one place a shared file is edited.
 - **sync** - keep copies the same as the master copy.
 - **fetch model** - each repo collects the master copy for itself. No token when the source is public.

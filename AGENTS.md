@@ -1,0 +1,75 @@
+# Agent instructions
+
+The hub for what every therepos repo shares: the shared rules, the readme checker, the reusable workflows and
+the owner's glossary. Other repos fetch from `main` here, so `main` must always work.
+
+<!-- BEGIN shared: only edit in therepos/.github -->
+## Shared rules
+
+These apply in every therepos repo. This repo's own rules, outside this block, win where they differ.
+
+### Owner
+
+- The owner is non-technical. Discuss first and show a plan or mock; change nothing until the owner says "build".
+- Answer with the conclusion in plain words, one to three sentences. Explain only when asked.
+- Say what was verified and what was not, and name what the owner should try: most things cannot be tested from here.
+- When the owner corrects a name, wording or format, apply it everywhere in the same change and record the rule
+  in AGENTS.md, so it is not corrected twice.
+- When a new term comes up, propose a one-line entry for GLOSSARY.md in therepos/.github: it is the owner's learning aid.
+
+### Documents
+
+- Recall notes are written for the owner: README.md, docs/ and guides. Rules are written for assistants: AGENTS.md.
+- History, reasons and plans go in AGENTS.md or log.md, never in recall notes.
+- Recall notes start at `## Usage` with no title, use `##` headings only, and end with References, then Resources.
+- Usage is one line: what it does and where.
+- A tree shows names only, with nothing beside the lines. Notes go under the tree, in its order, as
+  `- **label** - text`.
+- A note is one line, about 100 characters and 180 at most. It opens with a plain word, never code.
+- A note says what the item is for, or the one thing easily forgotten. Leave out what the name already says.
+- `ci-readme.yml` checks recall notes with `.github/scripts/lint-readme.py` from therepos/.github.
+
+### Files
+
+- AGENTS.md sits at the repo root. CLAUDE.md holds only `@AGENTS.md`, so every assistant reads the same rules.
+- Workflows are named `ci-<name>.yml`. Helpers used only by workflows live in `.github/scripts/`.
+- Interface text is for non-technical users: short labels, no jargon, errors that say what to do.
+
+### Safety
+
+- Never commit tokens, passwords, LAN IPs, serial numbers, MAC addresses or personal data: most repos are public.
+  Write `<host-ip>` in examples.
+- No AI model names in commits, comments or docs.
+- Push to `main` only as this repo's own rules say; with no rule, ask first. In some repos a push to `main`
+  publishes a release.
+- Run negative tests on a temp copy, never via `git checkout`, which drops uncommitted edits.
+- Check each edit landed before reporting it.
+- In cloud sessions use `gh api repos/...`: `gh pr` and other GraphQL commands are blocked there.
+<!-- END shared -->
+
+## Layout
+
+- `AGENTS.md`: the block between `BEGIN shared` and `END shared` above is the master copy. Every repo's
+  `ci-sync-agents.yml` calls the workflow of that name here once a day and on demand; it runs
+  `.github/scripts/sync-agents.py`, which replaces the block in that repo's AGENTS.md and commits the change.
+  A repo without the block gets it under its intro; one without AGENTS.md or CLAUDE.md gets them.
+- `.github/workflows/ci-readme.yml` and `.github/scripts/lint-readme.py`: the readme check every repo calls. The
+  workflow fetches the checker from `main` on each run, so a stricter check reaches every repo at once.
+- `GLOSSARY.md`: the owner's learning aid, one line per term, grouped under `##` headings.
+- `README.md`: the owner's recall notes, with the standard trees every repo follows.
+
+## Rules
+
+- The shared block is loaded into every session of every repo: keep it short, each rule once.
+- Its format: one `##` heading, one `###` heading per subject, plain bullets, no bold, one rule per bullet as an
+  instruction, a reason only where the rule is not obvious, code marks for literal names.
+- A rule goes in the block only when it holds for every repo. One shared by two repos (menus and status
+  messages in proxmox and windows, Android builds in cues and stacks) stays in those repos.
+- Markers: Markdown uses `<!-- BEGIN <name>: <note> -->` and `<!-- END <name> -->`, one lowercase word as the
+  name. Scripts keep `# >>> <name>` and `# <<< <name>`. A tool that copies shared text is named `sync-<what>`.
+- The readme rules in the block, `lint-readme.py` and the `readme` skill in therepos/skills say the same thing:
+  change the three together.
+- The sync commits to each repo's `main` with the workflow's own token and `[skip ci]`, so it starts no other
+  workflow there. Keep both: in cues and stacks a build on `main` publishes a release.
+- Test a change to `sync-agents.py` on a copy of a repo's AGENTS.md before pushing: with the block, without
+  it, and with no file.
