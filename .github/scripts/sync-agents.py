@@ -42,8 +42,11 @@ def main():
         with open(path, encoding='utf-8') as fh:
             text = fh.read()
     else:
-        text = '# Agent instructions\n'
+        text = '# Agent rules\n'
     lines = text.rstrip('\n').split('\n')
+    # The title used to be "# Agent instructions": rename it wherever it is still there.
+    if lines and lines[0].strip() == '# Agent instructions':
+        lines[0] = '# Agent rules'
     here = block_of(lines, path)
     if here:
         lines[here[0]:here[1] + 1] = shared

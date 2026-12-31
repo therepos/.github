@@ -1,4 +1,4 @@
-# Agent instructions
+# Agent rules
 
 The hub for what every therepos repo shares: the shared rules, the readme checker, the reusable workflows and
 the owner's glossary. Other repos fetch from `main` here, so `main` must always work.
@@ -16,6 +16,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 - Say what was verified and what was not, and name what the owner should try: most things cannot be tested from here.
 - When the owner corrects a name, wording or format, apply it everywhere in the same change and record the rule
   in AGENTS.md, so it is not corrected twice.
+- Before adding a rule to a repo, read the shared rules: if it is already there, add nothing; if it holds for
+  every repo, add it in therepos/.github.
 - When a new term comes up, propose a one-line entry for GLOSSARY.md in therepos/.github: it is the owner's learning aid.
 - On a voice call, do not read results aloud: say they are in the chat, and keep the talk for discussing the approach.
 
@@ -55,6 +57,7 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   `ci-sync-agents.yml` calls the workflow of that name here once a day and on demand; it runs
   `.github/scripts/sync-agents.py`, which replaces the block in that repo's AGENTS.md and commits the change.
   A repo without the block gets it under its intro; one without AGENTS.md or CLAUDE.md gets them.
+  It also renames the old title `# Agent instructions` to `# Agent rules`.
 - `.github/workflows/ci-readme.yml` and `.github/scripts/lint-readme.py`: the readme check every repo calls. The
   workflow fetches the checker from `main` on each run, so a stricter check reaches every repo at once.
 - `.github/workflows/ci-cleanup.yml`: the branch cleanup every repo calls after a push to `main`. `keep` adds
