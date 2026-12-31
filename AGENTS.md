@@ -17,6 +17,7 @@ These apply in every therepos repo. This repo's own rules, outside this section,
 - When the owner corrects a name, wording or format, apply it everywhere in the same change and record the rule
   in AGENTS.md, so it is not corrected twice.
 - When a new term comes up, propose a one-line entry for GLOSSARY.md in therepos/.github: it is the owner's learning aid.
+- On a voice call, do not read results aloud: say they are in the chat, and keep the talk for discussing the approach.
 
 ### Documents
 
