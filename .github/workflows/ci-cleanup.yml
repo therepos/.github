@@ -1,0 +1,140 @@
+# Branch cleanup for any therepos repository. In that repository, as .github/workflows/ci-cleanup.yml:
+#   on:
+#     push:
+#       branches: [main]
+#     workflow_dispatch:
+#       inputs:
+#         dry_run:
+#           description: "Only list what would be deleted, delete nothing"
+#           type: boolean
+#           default: false
+#   permissions:
+#     contents: write
+#     pull-requests: read
+#   jobs:
+#     cleanup:
+#       uses: therepos/.github/.github/workflows/ci-cleanup.yml@main
+#       with:
+#         dry_run: ${{ inputs.dry_run || false }}
+#
+# Deletes branches whose work is already in the default branch, so finished branches
+# do not pile up. A branch is deleted only when one of these is true:
+#   - it has commits of its own and the default branch has them all (merged, however that happened), or
+#   - its pull request was merged and nothing was pushed to it afterwards (squash merges).
+# Never touched: the default branch, protected branches, branches with unmerged work, a branch
+# just made with no commits yet, the long-lived names in KEEP below and those the caller adds.
+# Every deletion is listed in the run summary with its last commit, so a branch can be
+# recreated from that commit if it was removed by mistake.
+name: Clean up merged branches
+
+on:
+  workflow_call:
+    inputs:
+      dry_run:
+        description: "Only list what would be deleted, delete nothing"
+        type: boolean
+        default: false
+      keep:
+        description: "More branch names to keep, separated by |"
+        type: string
+        default: ""
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list what would be deleted, delete nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: cleanup-merged-branches-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          KEEP_MORE: ${{ inputs.keep }}
+        run: |
+          set -u
+          KEEP="^(gh-pages|build-output|ci-build-output|develop|dev|staging|release/.*${KEEP_MORE:+|$KEEP_MORE})\$"
+          deleted=0; kept=0
+          {
+            echo "### Merged-branch cleanup"
+            echo ""
+            if [ "$DRY_RUN" = "true" ]; then echo "Dry run: nothing is deleted."; echo ""; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          default_sha=$(gh api "repos/$REPO/commits/$DEFAULT" --jq '.sha' 2>/dev/null) || default_sha=""
+
+          branches=$(gh api --paginate "repos/$REPO/branches?per_page=100" \
+            --jq '.[] | [.name, .protected, .commit.sha] | @tsv')
+
+          while IFS=$'\t' read -r name protected sha; do
+            [ -z "$name" ] && continue
+            [ "$name" = "$DEFAULT" ] && continue
+            if [ "$protected" = "true" ] || [[ "$name" =~ $KEEP ]]; then
+              echo "keep    $name (protected or long-lived)"
+              kept=$((kept + 1))
+              continue
+            fi
+
+            reason=""
+            # gh prints GitHub's error text on stdout, so a failed call must not leave it in the answer
+            ahead=$(gh api "repos/$REPO/compare/$DEFAULT...$name" --jq '.ahead_by' 2>/dev/null) || ahead="unknown"
+            if [ "$ahead" = "0" ] && [ "$sha" = "$default_sha" ]; then
+              echo "keep    $name (new branch, no commits yet)"
+              kept=$((kept + 1))
+              continue
+            elif [ "$ahead" = "0" ]; then
+              reason="everything is in $DEFAULT"
+            else
+              merged=$(gh api "repos/$REPO/pulls?state=closed&head=$OWNER:$name&per_page=30" \
+                --jq "[.[] | select(.merged_at != null and .base.ref == \"$DEFAULT\" and .head.sha == \"$sha\")] | length" 2>/dev/null) || merged=""
+              if [[ "$merged" =~ ^[1-9][0-9]*$ ]]; then reason="its pull request was merged"; fi
+            fi
+
+            if [ -z "$reason" ]; then
+              echo "keep    $name (unmerged work, ahead by $ahead)"
+              kept=$((kept + 1))
+              continue
+            fi
+
+            # work pushed since the list was read keeps the branch
+            now=$(gh api "repos/$REPO/git/ref/heads/$name" --jq '.object.sha' 2>/dev/null) || now=""
+            if [ "$now" != "$sha" ]; then
+              echo "keep    $name (changed during this run, or could not be checked)"
+              kept=$((kept + 1))
+              continue
+            fi
+
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "would delete  $name at $sha ($reason)"
+              echo "- would delete \`$name\` at \`$sha\` ($reason)" >> "$GITHUB_STEP_SUMMARY"
+              deleted=$((deleted + 1))
+            elif gh api -X DELETE "repos/$REPO/git/refs/heads/$name" > /dev/null 2>&1; then
+              echo "deleted $name at $sha ($reason)"
+              echo "- deleted \`$name\` at \`$sha\` ($reason)" >> "$GITHUB_STEP_SUMMARY"
+              deleted=$((deleted + 1))
+            else
+              echo "could not delete $name"
+              echo "- could not delete \`$name\`" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done <<< "$branches"
+
+          echo "RESULT deleted=$deleted kept=$kept dry_run=$DRY_RUN"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deleted: $deleted. Kept: $kept." >> "$GITHUB_STEP_SUMMARY"

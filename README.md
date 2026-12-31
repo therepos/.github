@@ -8,6 +8,7 @@ Holds what every therepos repo shares: rules for assistants, the readme check an
 .github/
 ├── .github/
 │   ├── workflows/
+│   │   ├── ci-cleanup.yml
 │   │   ├── ci-copies.yml
 │   │   ├── ci-readme.yml
 │   │   └── ci-sync-agents.yml
@@ -20,7 +21,8 @@ Holds what every therepos repo shares: rules for assistants, the readme check an
 └── README.md
 ```
 
-- **workflows** - the two jobs other repos call: the readme check, and the daily fetch of the shared rules.
+- **workflows** - the jobs other repos call: the readme check, the branch cleanup and the daily fetch of the shared rules.
+  - **ci-cleanup** - deletes branches already merged into main; never one with unmerged work.
   - **ci-copies** - warns when the copy of the readme checker kept in proxmox differs from the one here.
 - **scripts** - the readme checker, and the helper that swaps the shared block in a repo's AGENTS.md.
 - **AGENTS** - the master copy of the shared rules sits between its two markers; edit them only here.
@@ -33,6 +35,7 @@ repo/
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci-<name>.yml
+│   │   ├── ci-cleanup.yml
 │   │   ├── ci-readme.yml
 │   │   └── ci-sync-agents.yml
 │   └── scripts/
@@ -42,6 +45,7 @@ repo/
 ```
 
 - **workflows** - automated jobs, always named with ci in front.
+  - **ci-cleanup** - deletes merged branches after every push to main.
   - **ci-readme** - checks the readme against the format of this one.
   - **ci-sync-agents** - fetches the shared rules once a day; run it by hand to fetch now.
 - **scripts** - helpers used only by workflows.

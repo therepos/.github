@@ -56,6 +56,8 @@ These apply in every therepos repo. This repo's own rules, outside this section,
   A repo without the block gets it under its intro; one without AGENTS.md or CLAUDE.md gets them.
 - `.github/workflows/ci-readme.yml` and `.github/scripts/lint-readme.py`: the readme check every repo calls. The
   workflow fetches the checker from `main` on each run, so a stricter check reaches every repo at once.
+- `.github/workflows/ci-cleanup.yml`: the branch cleanup every repo calls after a push to `main`. `keep` adds
+  long-lived branch names (lotto keeps `data`). therepos/proxmox keeps its own copy, which its tests run.
 - `.github/workflows/ci-copies.yml`: warns, never fails, when `scripts/lint-readme.py` in therepos/proxmox differs
   from the checker here. Runs when the checker changes, weekly and on demand.
 - `GLOSSARY.md`: the owner's learning aid, one line per term, grouped under `##` headings.
