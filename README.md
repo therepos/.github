@@ -15,6 +15,10 @@ Holds what every therepos repo shares: rules for assistants, the readme check an
 │   └── scripts/
 │       ├── lint-readme.py
 │       └── sync-agents.py
+├── tests/
+│   └── corrections/
+│       ├── project/
+│       └── try.py
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── GLOSSARY.md
@@ -25,6 +29,7 @@ Holds what every therepos repo shares: rules for assistants, the readme check an
   - **ci-cleanup** - deletes branches already merged into main; never one with unmerged work.
   - **ci-copies** - warns when the copy of the readme checker kept in proxmox differs from the one here.
 - **scripts** - the readme checker, and the helper that swaps the shared block in a repo's AGENTS.md.
+- **corrections** - a made-up project to try on a new AI model: does one correction get fixed everywhere, and only there.
 - **AGENTS** - the master copy of the shared rules sits between its two markers; edit them only here.
 - **GLOSSARY** - one line per term, added to as new terms come up.
 
